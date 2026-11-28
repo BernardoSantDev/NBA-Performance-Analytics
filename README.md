@@ -10,7 +10,7 @@ Plataforma interativa de **Sports Analytics e Data Science** para análise de de
 
 ## 🌐 Dashboard online
 
-[Acessar NBA Performance Analytics no Streamlit](https://nba-performance-analytics.streamlit.app/)
+[Acessar NBA Performance Analytics no Streamlit](https://nba-performance-analytics2.streamlit.app/)
 
 ## 🎯 Objetivo
 
