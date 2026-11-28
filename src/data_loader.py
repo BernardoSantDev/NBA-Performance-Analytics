@@ -1,6 +1,7 @@
 """Coleta com fontes alternativas e cache separado por temporada."""
 from datetime import datetime, timezone
 from pathlib import Path
+import re
 
 import pandas as pd
 import streamlit as st
@@ -82,12 +83,12 @@ def _carregar(player_id, nome, season, tipo, estatistica):
                 return df, fonte, True
         except (OSError, ValueError, pd.errors.ParserError):
             continue
-    if candidato is not None:
+    if candidato is not None and (not candidato[0].empty or not erros):
         return candidato[0], candidato[1], False
     raise DadosIndisponiveis('Não foi possível consultar as fontes e não há cache desta temporada. ' + ' | '.join(erros))
 
 
-def carregar_dados_jogador(nome_jogador, tipo_temporada, estatistica=None):
+def carregar_dados_jogador(nome_jogador, tipo_temporada, estatistica=None, temporada=None):
     if tipo_temporada not in ('1', '2', '3'):
         raise ValueError('Tipo de temporada inválido')
     player_id = buscar_player_id(nome_jogador)
@@ -95,6 +96,9 @@ def carregar_dados_jogador(nome_jogador, tipo_temporada, estatistica=None):
         return None
     # Usa o nome completo para pesquisar na ESPN, inclusive consultas parciais únicas.
     nome = next(p['full_name'] for p in players.get_players() if p['id'] == player_id)
-    df, fonte, cache = _carregar(player_id, nome, temporada_atual(), tipo_temporada, estatistica)
-    df.attrs.update(fonte=fonte, cache=cache, temporada=temporada_atual())
+    temporada = temporada or temporada_atual()
+    if not re.fullmatch(r"\d{4}-\d{2}", temporada) or (int(temporada[:4]) + 1) % 100 != int(temporada[-2:]):
+        raise ValueError("Temporada inválida; use AAAA-AA, por exemplo 2025-26.")
+    df, fonte, cache = _carregar(player_id, nome, temporada, tipo_temporada, estatistica)
+    df.attrs.update(fonte=fonte, cache=cache, temporada=temporada, jogador=nome)
     return df

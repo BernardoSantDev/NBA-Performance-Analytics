@@ -1,286 +1,75 @@
-# 🏀 NBA Player Props Analyzer
+# NBA Performance Analytics
 
-![Python](https://img.shields.io/badge/python-3.10+-blue.svg)
-![Pandas](https://img.shields.io/badge/pandas-data%20analysis-orange)
-![API](https://img.shields.io/badge/API-nba_api-red)
-![Status](https://img.shields.io/badge/status-em%20desenvolvimento-yellow)
-![License](https://img.shields.io/badge/license-MIT-green)
+Plataforma de **Sports Analytics e Data Science** para explorar o desempenho individual de atletas da NBA a partir de históricos de partidas.
 
-Ferramenta de **Sports Analytics com Python** que analisa estatísticas de jogadores da NBA usando dados oficiais da API da liga para gerar **insights automatizados para Player Props**.
+[![Python](https://img.shields.io/badge/Python-3.10%2B-blue)](https://www.python.org/) [![Streamlit](https://img.shields.io/badge/Streamlit-dashboard-red)](https://streamlit.io/) [![Pandas](https://img.shields.io/badge/Pandas-data%20analysis-150458)](https://pandas.pydata.org/)
 
-Projeto construído seguindo um pipeline completo de Data Science:
-API → Data Cleaning → Feature Engineering → Analysis → Insight Generation
+## Objetivo
 
----
+Transformar dados esportivos em indicadores interpretáveis, comparações contextualizadas e visualizações interativas, com atenção à qualidade e à cobertura dos dados.
 
-## 📊 Exemplo de saída do sistema
+## Funcionalidades
 
-📊 Tendência recente:
-```bash
-📊 Últimos jogos analisados:
+- Consulta por atleta, temporada e fase; seleção por nome.
+- Coleta ESPN e NBA API com cache local separado por fonte e temporada.
+- Filtros por adversário, mando, minutos e jogos recentes.
+- Média, mediana, desvio padrão amostral, variância, quartis e coeficiente de variação.
+- Evolução temporal, média móvel, histograma e extremos observados.
+- Comparações por adversário, mando, resultado e tempo em quadra.
+- Produção por 36 minutos, PRA e eficiência de arremessos (FG%, 3P%, FT%, eFG%, TS%).
+- Correlação de Pearson e comparação entre dois atletas.
+- Exportação do histórico filtrado em CSV.
 
-12/04/2026 | vs SAS → 1 ASSISTENCIAS
-08/04/2026 | vs MEM → 10 ASSISTENCIAS
-06/04/2026 | vs POR → 13 ASSISTENCIAS
-04/04/2026 | vs SAS → 13 ASSISTENCIAS
-01/04/2026 | vs UTA → 12 ASSISTENCIAS
-29/03/2026 | vs GSW → 8 ASSISTENCIAS
-27/03/2026 | vs UTA → 12 ASSISTENCIAS
-25/03/2026 | vs DAL → 19 ASSISTENCIAS
-24/03/2026 | vs PHX → 17 ASSISTENCIAS
-22/03/2026 | vs POR → 14 ASSISTENCIAS
+## Arquitetura
 
-Resumo:
-7/10 jogos (70.0%) com 11.0+ em ASSISTENCIAS nos últimos 10 jogos
+```text
+app.py                    Interface Streamlit e filtros
+src/
+  data_loader.py          Orquestração das fontes e cache
+  espn_loader.py          Adaptador de histórico ESPN
+  cleaning.py             Validação, normalização e métricas derivadas
+  analytics.py            Estatística descritiva independente da interface
+  views.py                Gráficos e componentes do dashboard
+  main.py                 Consulta básica no terminal
+tests/                    Testes unitários
+.streamlit/config.toml    Tema visual
 ```
 
-🏀 Tendência vs adversário:
-```bash
-🏀 Jogos contra MIN:
+Fluxo: **Coleta → Padronização → Feature Engineering → Análise → Visualização**.
 
-01/03/2026 → 9 ASSISTENCIAS
-25/12/2025 → 15 ASSISTENCIAS
-15/11/2025 → 11 ASSISTENCIAS
-27/10/2025 → 10 ASSISTENCIAS
-
-Resumo:
-2/4 jogos (50.0%) com 11.0+ em ASSISTENCIAS
-```
-
-
----
-
-## 🚀 Objetivo do projeto
-
-Criar uma ferramenta automatizada capaz de responder perguntas como:
-
-> O jogador está batendo essa linha recentemente?
-
-> Ele performa melhor contra esse adversário?
-
-> Existe tendência estatística confiável?
-
-
----
-
-## 🧠 Tecnologias utilizadas
-
-Python  
-Pandas  
-nba_api  
-Requests  
-VSCode  
-Virtual Environment (venv)
-
-Conceitos aplicados:
-
-- Data Cleaning
-- Feature Engineering
-- API Integration
-- Exploratory Data Analysis
-- Sports Analytics
-- Trend Detection
-
-
----
-
-## 📂 Estrutura do projeto
+## Instalação e execução
 
 ```bash
-AnaliseEsportivaNBA/
-
-├── app.py
-├── requirements.txt
-├── README.md
-│
-└── src/
-    ├── data_loader.py
-    ├── cleaning.py
-    ├── tendencia_recente.py
-    ├── tendencia_vs_time.py
-    ├── tendencia_por_minutos.py
-    ├── medias_estatisticas.py
-    ├── grafico_tendencia.py
-    └── probabilidade.py
-```
-
-
----
-
-## ⚙️ INSTALAÇÃO
-
-
-Clone o projeto:
-```bash
-git clone <url-do-repositorio>
-```
-
-Crie ambiente virtual:
-
-```bash
+git clone https://github.com/BernardoSantDev/AnaliseEsportivaNBA.git
+cd AnaliseEsportivaNBA
 python -m venv venv
 ```
 
-Ative ambiente virtual:
-Windows:
+Windows (PowerShell): `venv\Scripts\Activate.ps1`. Linux/macOS: `source venv/bin/activate`.
 
 ```bash
-venv\Scripts\activate
-```
-Linux / Mac:
-```bash
-source venv/bin/activate
-```
-
-Instale dependências:
-```bash
-pip install -r requirements.txt
-```
----
-
-## 🌐 Acesse o projeto
-
-```bash
-https://nba-props-analyzer-app.streamlit.app/
-```
-
----
-
-## 📦 DEPENDÊNCIAS
-
-
-Principais bibliotecas:
-```bash
-    nba_api
-    pandas
-    streamlit
-    matplotlib
-```
-
-Caso necessário instalar manualmente:
-```bash
-    pip install nba_api pandas streamlit matplotlib
-```
-
----
-
-## ▶️ EXECUTAR PROJETO
-
-
-Rodar (modo dashboard):
-```bash
+python -m pip install -r requirements.txt
 streamlit run app.py
 ```
 
-Rodar (modo terminal):
-```bash
-python src/main.py
-```
+Terminal: `python -m src.main`.
 
-Exemplo de input:
-```bash
-Nome do jogador: Nikola Jokic
-Estatística: PONTOS
-Linha: 25
-Adversário: MIN
-Últimos jogos: 10
-```
+Testes: `python -m pip install pytest` e `python -m pytest -q`.
 
----
+## Metodologia e limitações
 
-## 📈 Funcionalidades atuais
+As análises descrevem os jogos observados, não previsões. Valores ausentes são mantidos como ausentes. Taxas agregadas de eficiência usam os totais dos jogos com dados completos para cada métrica. Percentuais por jogo não são equivalentes aos percentuais agregados. O TS% usa o fator aproximado de 0,44 para lances livres. O coeficiente de variação não é exibido para plus/minus ou médias não positivas. Por 36 minutos usa a razão entre produção e minutos totais nos jogos válidos. Correlações usam pelo menos cinco pares válidos e não implicam causalidade.
 
-✔ coleta automática da temporada mais recente
+A ESPN é consultada primeiro, com NBA API como alternativa. Os endpoints externos podem mudar, falhar ou fornecer cobertura incompleta; cache pode estar desatualizado. A seleção de temporada não garante disponibilidade histórica. Estatísticas não disponíveis em determinada fonte não são inferidas. O cache local não é armazenamento persistente garantido em hospedagem na nuvem.
 
-✔ suporte a Regular Season + Playoffs
+## Roadmap
 
-✔ análise últimos X jogos
+1. Validar cobertura e disponibilidade das fontes em produção.
+2. Automatizar coleta histórica e armazenamento em banco de dados.
+3. Adicionar métricas de equipe, ritmo de jogo e descanso.
+4. Desenvolver modelos de previsão de desempenho com validação temporal.
+5. Ampliar testes, integração contínua, API própria e documentação.
 
-✔ análise vs adversário
+## Autor
 
-✔ taxa de acerto vs linha da aposta
-
-✔ listagem detalhada dos jogos
-
-✔ formatação automática de datas
-
-✔ cálculo de aproveitamento estatístico
-
-✔ cálculo de médias (recente / temporada / vs adversário)
-
-✔ filtro por minutos jogados
-
-✔ gráfico de tendência da estatística
-
-✔ cálculo de probabilidade (%)
-
-✔ cálculo de odd justa
-
-✔ dashboard interativo com Streamlit
-
-
----
-
-## 🔬 Roadmap do projeto
-
-Próximas melhorias planejadas:
-
-- comparação com odds reais (casas de aposta)
-- sistema de recomendação (OVER / UNDER)
-- exportação CSV automática
-- exportação Excel automática
-- melhoria dos gráficos (média móvel, linha da aposta)
-- deploy com domínio próprio
-- criação de API própria de análise
-- aplicação de Machine Learning para previsão
-
----
-
-## 📊 Pipeline de Data Science aplicado
-
-Este projeto segue o fluxo clássico:
-```bash
-Data Collection → Data Cleaning → Feature Engineering → Analysis → Insight Generation
-```
-
-Utilizando dados reais da NBA API.
-
-
----
-
-## 🎯 Aplicações reais
-
-Este projeto pode ser aplicado em diferentes cenários de **Sports Analytics** e **Data Science prática**:
-
--  **Sports Analytics** — análise estatística de desempenho de jogadores
--  **Player Props Analysis** — identificação de tendências para linhas de apostas
--  **Performance Tracking** — acompanhamento de evolução recente por jogador
--  **Trend Detection** — detecção automática de padrões estatísticos
--  **Estudos de Data Science** — projeto aplicado com dados reais
--  **Portfolio profissional** — demonstração prática de pipeline com API + análise
-
-
----
-
-##  👨‍💻 Autor
-
-Bernardo Silva Sant Ana de Oliveira
-
-Projeto desenvolvido como prática aplicada de:
- - Python para Data Science  
- - APIs esportivas  
- - Análise estatística  
- - Automação de insights NBA  
-
-
----
-
-## ⭐ Próximos passos (versão avançada)
-
-Evoluções planejadas para transformar o projeto em uma ferramenta completa de análise:
-
-- Desenvolver uma **API própria de análise de props**
-- Adicionar sistema inteligente de recomendação de apostas
-- Comparar estatísticas com odds reais do mercado
-- Aplicar modelos de Machine Learning
-- Melhorar experiência do usuário (UX/UI)
+Bernardo Silva Sant Ana de Oliveira — projeto de portfólio em Ciência da Computação, Engenharia de Dados e Sports Analytics.
