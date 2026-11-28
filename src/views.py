@@ -2,6 +2,7 @@
 import altair as alt
 import pandas as pd
 import streamlit as st
+from src.frequencia_view import mostrar_frequencia
 from src.analytics import (ESTATISTICAS, CONTAGENS, resumo, agrupar, por_36,
                            eficiencia, evolucao, correlacoes, minutos, comparar)
 
@@ -17,8 +18,6 @@ def tabela(df):
 def mostrar_fonte(df):
     meta = df.attrs
     st.caption(f"{meta.get('jogador', '')} | {meta.get('temporada', '')} | Fonte: {meta.get('fonte', 'Não informada')}")
-    if meta.get('cache'):
-        st.warning('Exibindo cache: o histórico pode estar desatualizado.')
     if 'COLETADO_EM' in df and not df.empty:
         st.caption(f"Coletado em (UTC): {df['COLETADO_EM'].iloc[0]}")
 
@@ -27,13 +26,16 @@ def mostrar_analise(df, estatistica, janela):
     nome = ESTATISTICAS[estatistica]
     s = resumo(df, estatistica)
     if not s['Jogos válidos']:
-        st.warning('Nenhum valor disponível para a estatística e os filtros selecionados.')
+        st.warning('Nenhum valor disponível para a estatística e os filtros selecionados. Se necessário, priorize esse indicador na consulta lateral e carregue os dados novamente.')
         return
     st.caption(f"{len(df)} jogos no recorte | {s['Jogos válidos']} com {nome} disponível. Valores ausentes não são tratados como zero.")
     cols = st.columns(5)
     for col, chave in zip(cols, ['Jogos válidos', 'Média', 'Mediana', 'Desvio padrão', 'Máximo']):
         col.metric(chave, str(s[chave]) if chave == 'Jogos válidos' else formatar(s[chave]))
-    geral, contexto, avancado, historico = st.tabs(['Visão geral', 'Contexto de jogo', 'Métricas avançadas', 'Histórico e exportação'])
+    # A consulta de quantidades é a primeira aba e abre por padrão.
+    frequencia, geral, contexto, avancado, historico = st.tabs(['Consultar quantidades', 'Visão geral', 'Contexto de jogo', 'Métricas avançadas', 'Histórico e exportação'])
+    with frequencia:
+        mostrar_frequencia(df, estatistica)
     with geral:
         st.subheader(f'Evolução de {nome.lower()}')
         dados = evolucao(df, estatistica, janela)

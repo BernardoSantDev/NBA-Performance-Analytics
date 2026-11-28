@@ -8,7 +8,6 @@ from src.views import mostrar_analise, mostrar_comparacao, mostrar_fonte
 
 st.set_page_config(page_title='NBA Performance Analytics', page_icon='🏀', layout='wide')
 st.title('NBA Performance Analytics')
-st.caption('Sports Analytics • Desempenho individual • Estatística aplicada')
 
 @st.cache_data(ttl=86400)
 def lista_jogadores():
@@ -25,9 +24,9 @@ with st.sidebar:
         outro = st.selectbox('Segundo jogador', nomes, index=None, placeholder='Pesquise pelo nome') if modo == 'Comparar jogadores' else None
         temporada = st.selectbox('Temporada', temporadas)
         fase = st.selectbox('Fase', ['Temporada regular', 'Playoffs', 'Ambos'])
-        estatistica_fonte = st.selectbox('Priorizar cobertura da estatística', list(ESTATISTICAS), format_func=ESTATISTICAS.get)
+        estatistica_fonte = st.selectbox('Indicador prioritário na coleta', list(ESTATISTICAS), format_func=ESTATISTICAS.get)
         consultar = st.form_submit_button('Carregar dados', use_container_width=True)
-    st.caption('Fontes: ESPN e NBA API. A cobertura depende da temporada e do provedor.')
+    st.caption('Fontes: ESPN e NBA API. A cobertura depende da temporada e do provedor. Após carregar, altere o indicador analisado sem nova consulta, quando houver dados.')
 
 if consultar:
     st.session_state.pop('consulta_resultado', None)
@@ -59,9 +58,13 @@ if not resultado:
     st.info('Selecione um jogador e uma temporada no menu lateral para iniciar.')
     st.stop()
 quadros, modo_carregado, fase_carregada, priorizada = resultado
-st.caption(f'Consulta carregada: {modo_carregado} | {fase_carregada}. Alterações na consulta exigem carregar novamente.')
-for df in quadros:
-    mostrar_fonte(df)
+# Mantém a procedência dos dados fora do cabeçalho principal.
+if any(df.attrs.get('cache') for df in quadros):
+    st.warning('Exibindo dados em cache: o histórico pode estar desatualizado.')
+with st.sidebar.expander('Informações da consulta', expanded=False):
+    st.write(f'{modo_carregado} | {fase_carregada}')
+    for df in quadros:
+        mostrar_fonte(df)
 
 with st.expander('Filtros do histórico', expanded=True):
     cols = st.columns(4)
@@ -87,8 +90,9 @@ if any(df.empty for df in filtrados):
     st.warning('Não há partidas para um ou mais jogadores no recorte selecionado.')
     st.stop()
 if len(filtrados) == 1:
+    st.subheader('Escolha a estatística do jogador')
     c1, c2 = st.columns(2)
-    estatistica = c1.selectbox('Indicador analisado', list(ESTATISTICAS), index=list(ESTATISTICAS).index(priorizada), format_func=ESTATISTICAS.get)
+    estatistica = c1.selectbox('Estatística', list(ESTATISTICAS), index=list(ESTATISTICAS).index(priorizada), format_func=ESTATISTICAS.get, key=f'indicador_{priorizada}')
     janela = c2.slider('Janela da média móvel', 3, 15, 5)
     mostrar_analise(filtrados[0], estatistica, janela)
 else:
