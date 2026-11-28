@@ -1,6 +1,6 @@
 import streamlit as st
-from src.data_loader import carregar_dados_jogador
-from src.cleaning import limpar_dados
+from src.data_loader import carregar_dados_jogador, DadosIndisponiveis
+from src.cleaning import limpar_dados, MAPA_ESTATISTICAS
 from src.tendencia_recente import tendencia_recente
 from src.tendencia_vs_time import tendencia_vs_time
 from src.tendencia_por_minutos import tendencia_por_minutos
@@ -32,7 +32,7 @@ estatistica = st.selectbox( "Estatística", [
     "PLUS_MINUS" 
     ])
 
-linha = st.number_input("Linha da aposta", value=10)
+linha = st.number_input("Linha da aposta", value=10.0, step=0.5)
 adversario = st.text_input("Adversário (ex: BOS, LAL, MIN)")
 
 tipo_temporada = st.selectbox( 
@@ -58,18 +58,42 @@ if usar_minutos:
 
 
 if st.button("Analisar jogador"):
-    if nome == "" or adversario == "":
+    if not nome.strip() or not adversario.strip():
         st.warning("Preencha jogador e adversário")
+    elif usar_minutos and min_min > max_min:
+        st.warning("O mínimo de minutos não pode superar o máximo.")
     else:
-        with st.spinner("Buscando dados do jogador..."):
-            df = carregar_dados_jogador(
-                nome,
-                mapa_temporada[tipo_temporada]
-        )
+        try:
+            with st.spinner("Buscando dados do jogador..."):
+                coluna_original = next(k for k, v in MAPA_ESTATISTICAS.items() if v == estatistica)
+                df = carregar_dados_jogador(nome.strip(), mapa_temporada[tipo_temporada], coluna_original)
+        except DadosIndisponiveis as erro:
+            st.error("As fontes de dados estão indisponíveis. Tente novamente mais tarde.")
+            with st.expander("Detalhes técnicos"):
+                st.write(str(erro))
+            st.stop()
         if df is None:
-            st.error("Jogador não encontrado")
-        else:
-            df = limpar_dados(df)
+            st.error("Jogador não encontrado ou nome ambíguo. Informe o nome completo.")
+            st.stop()
+        if df.empty:
+            st.info("Nenhum jogo disponível para a temporada e fase selecionadas.")
+            st.stop()
+        fonte = df.attrs.get("fonte", "Desconhecida")
+        temporada = df.attrs.get("temporada", "")
+        st.caption(f"Fonte: {fonte} | Temporada: {temporada}")
+        if df.attrs.get("cache"):
+            st.warning("Exibindo dados em cache; o histórico pode estar desatualizado.")
+        if "COLETADO_EM" in df:
+            st.caption(f"Coleta: {df['COLETADO_EM'].iloc[0]}")
+        df = limpar_dados(df)
+        if df.empty or df[estatistica].isna().all():
+            st.warning("A fonte não possui dados válidos para esta estatística.")
+            st.stop()
+        if df[estatistica].isna().any():
+            st.warning("Jogos sem a estatística selecionada foram excluídos da análise.")
+            df = df.dropna(subset=[estatistica])
+        adversario = adversario.strip().upper()
+        if not df.empty:
             st.subheader("📊 Tendência recente")
             tendencia_recente(
                 df,

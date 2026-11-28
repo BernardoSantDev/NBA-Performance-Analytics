@@ -22,3 +22,5 @@ data/raw/
 Thumbs.db
 
 .devcontainer/
+# Cache de estatísticas
+data/cache/

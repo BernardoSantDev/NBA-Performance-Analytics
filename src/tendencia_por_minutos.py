@@ -18,7 +18,7 @@ def tendencia_por_minutos(df, estatistica, linha, min_minutos, max_minutos):
 
     st.write("⏱️ Jogos analisados")
 
-    tabela = df_filtrado[["DATA", "ADVERSARIO", estatistica, "MINUTOS"]].copy()
+    tabela = df_filtrado[list(dict.fromkeys(["DATA", "ADVERSARIO", estatistica, "MINUTOS"]))].copy()
     tabela["DATA"] = tabela["DATA"].dt.strftime("%d/%m/%Y")
 
     st.dataframe(tabela)
