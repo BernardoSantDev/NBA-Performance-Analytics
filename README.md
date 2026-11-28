@@ -8,6 +8,10 @@
 
 Plataforma interativa de **Sports Analytics e Data Science** para análise de desempenho individual de jogadores da NBA. O projeto transforma históricos de partidas em indicadores estatísticos, comparações contextualizadas e visualizações interativas, utilizando Python e Streamlit.
 
+## 🌐 Dashboard online
+
+[Acessar NBA Performance Analytics no Streamlit](https://nba-performance-analytics.streamlit.app/)
+
 ## 🎯 Objetivo
 
 Explorar padrões, evolução e consistência do desempenho de atletas a partir de dados esportivos, aplicando conceitos de integração de APIs, tratamento de dados, feature engineering, estatística descritiva e visualização de dados.
