@@ -79,6 +79,8 @@ def converter_gamelog(dados, tipo_temporada):
         if tipo_temporada not in (tipo, '3'):
             continue
         for categoria in fase.get('categories', []):
+            if 'play-in' in str(categoria.get('displayName', '')).lower():
+                continue
             for jogo in categoria.get('events', []):
                 valores = jogo.get('stats', [])
                 if not valores:
@@ -99,7 +101,7 @@ def converter_gamelog(dados, tipo_temporada):
                 if pd.isna(minutos) or pd.isna(pontos):
                     continue  # Não participou ou não há estatística válida.
                 time = _sigla(evento.get('team'))
-                local = '@' if evento.get('atVs') == 'at' else 'vs.'
+                local = {'at': '@', 'vs': 'vs.', 'vs.': 'vs.'}.get(str(evento.get('atVs', '')).lower(), '?')
                 linha = {'GAME_ID': id_jogo, 'GAME_DATE': data, 'MATCHUP': f'{time} {local} {adversario}', 'WL': evento.get('gameResult'), 'MIN': minutos, 'PTS': pontos}
                 for destino, alternativas in {'OREB': ('OREB', 'OR'), 'DREB': ('DREB', 'DR'), 'REB': ('REB',), 'AST': ('AST',), 'STL': ('STL',), 'BLK': ('BLK',), 'TOV': ('TO', 'TOV'), 'PLUS_MINUS': ('+/-', 'PLUS_MINUS')}.items():
                     linha[destino] = _numero(next((stats[k] for k in alternativas if k in stats), None))

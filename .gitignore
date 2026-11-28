@@ -24,3 +24,5 @@ Thumbs.db
 .devcontainer/
 # Cache de estatísticas
 data/cache/
+
+.pytest_cache/
